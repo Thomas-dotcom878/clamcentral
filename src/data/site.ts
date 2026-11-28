@@ -11,7 +11,7 @@ export const donateUrl = '/donate/';
 
 // Stripe "publishable" key. It is public by design, so it's fine here.
 // (The SECRET key lives only in Cloudflare: Worker → Settings → Variables and Secrets.)
-export const stripePublishableKey = 'pk_test_REPLACE_ME';
+export const stripePublishableKey = 'pk_test_vi0oYHLGVD54O4VLU8CM79ot';
 
 export const topNav = [
   { label: '3-STEPS', href: '/3-steps-to-lifelong-discipleship-2/' },
