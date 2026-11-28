@@ -5,10 +5,13 @@
 //  so old links, bookmarks and Google results keep working.
 // ============================================================
 
-// Until donations are moved off WordPress, this still points to the
-// current donation page on the live site.
-export const donateUrl =
-  'https://www.clamcentral.com/my/donation/?checkout_id=853135ac-1fc1-420d-857e-d4db00e6beb8';
+// Every "Donate" link points here. Clicking one opens the donation
+// pop-up (src/components/DonateModal.astro) instead of leaving the page.
+export const donateUrl = '/donate/';
+
+// Stripe "publishable" key. It is public by design, so it's fine here.
+// (The SECRET key lives only in Cloudflare: Worker → Settings → Variables and Secrets.)
+export const stripePublishableKey = 'pk_test_REPLACE_ME';
 
 export const topNav = [
   { label: '3-STEPS', href: '/3-steps-to-lifelong-discipleship-2/' },

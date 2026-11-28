@@ -3,5 +3,6 @@
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   "assets": { "directory": "./dist", "binding": "ASSETS" },
+  "vars": { "STRIPE_MONTHLY_PRODUCT": "prod_REPLACE_ME" },
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "clamcentral-files" }]
 }
