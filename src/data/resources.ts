@@ -47,14 +47,6 @@ export const resources = [
     linkLabel: "Learn more...",
   },
   {
-    image: "80-weeks",
-    title: "Giveaway Wednesdays",
-    subtitle: "Each week it's Giveaway Wednesday at the Sunday School Ideas YouTube Channel!",
-    text: "Every Wednesday three Bible learning activities taken from CLAMbake, one each for Pre-K, Early and Upper Elementary age-levels, along with matching Bible story and quick instructions.",
-    href: "/80-weeks/",
-    linkLabel: "Learn more...",
-  },
-  {
     image: "iphone",
     title: "Sixteen Object Lessons using just your phone",
     subtitle: "Includes simple lesson plans with student activity pages",

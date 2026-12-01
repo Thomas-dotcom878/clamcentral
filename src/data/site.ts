@@ -23,6 +23,7 @@ export const topNav = [
 // The "MORE" drop-down menu in the top bar (shown just before DONATE).
 export const moreNav = [
   { label: 'Support', href: '/support/' },
+  { label: 'SS Ideas', href: '/sunday-school-ideas/' },
   { label: 'Newsletter', href: '/newsletter/' },
   { label: 'Testimonials', href: '/testimonials/' },
   { label: 'Kids Party', href: '/kids-party-events-program/' },
