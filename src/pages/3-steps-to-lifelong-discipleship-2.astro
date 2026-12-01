@@ -53,7 +53,7 @@ const steps = [
 			<div class="mx-auto mt-6 grid max-w-[1164px] gap-[45px] md:grid-cols-3">
 				{
 					steps.map((s) => (
-						<Card href={s.href || undefined} class={['block rounded-[5px] border-[5px] border-white/85 px-[26px] pt-4 pb-7 text-[18px] leading-[1.4] shadow-[0_8px_12px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:scale-95', s.bg].join(' ')}>
+						<Card href={s.href || undefined} class={['block rounded-[5px] border-[5px] border-white/85 px-[26px] pt-4 pb-7 text-[clamp(18px,1.57vw,22px)] leading-[1.4] shadow-[0_8px_12px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:scale-95', s.bg].join(' ')}>
 							<h3 class="mb-3 text-[22px] leading-[1.4] text-ink">{s.title}</h3>
 							<div set:html={s.body} />
 							<p class="mt-6 mb-0 text-center font-bold">{s.close}</p>
@@ -62,7 +62,7 @@ const steps = [
 				}
 			</div>
 
-			<div class="mx-auto mt-12 max-w-[1072px] text-[18px] leading-[1.4]">
+			<div class="mx-auto mt-12 max-w-[1072px] text-[clamp(18px,1.57vw,22px)] leading-[1.4]">
 				<p>When some friends and I launched Kauai Christian Fellowship here in Hawaii in 1991, we prayed that God would use us to put many people on the path to a lifelong love for Jesus Christ. My part in reaching that goal has been to build a children’s ministry that began the path from childhood to adult-level commitment to the Lord, in support of godly dads and moms.</p>
 				<p>And we’ve had great success. The <strong>3-Steps to Lifelong Discipleship</strong> program gives you the exact system, resources, and guidance to build a ministry with a high percentage of just what this world needs more of: People that love the Lord all life long. This is not an overly complex radical change to your ministry. It’s a few simple tweaks.</p>
 				<p class="text-center font-bold">3-Steps is a Project In Progress. There is much to be done, but good news: There is much already finished and ready to assist you in your ministry.</p>

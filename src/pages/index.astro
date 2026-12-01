@@ -60,7 +60,7 @@ const star = 'M46.976,57.227c-0.422,0-0.834-0.104-1.228-0.312l-13.167-6.921c-0.6
 			<!-- ===== Hi, I'm Tom ===== -->
 			<section class="mt-10 flex flex-col items-center gap-8 md:flex-row md:items-start md:justify-center md:gap-9">
 				<img src="/images/tom.webp" alt="Tom" width="482" height="482" class="size-[220px] shrink-0 md:size-[265px]" />
-				<div class="max-w-[584px] pt-2">
+				<div class="max-w-[584px] pt-2 text-[clamp(18px,1.57vw,22px)]">
 					<h2 class="mb-1 text-[30px] leading-[1.4] font-bold text-ink lg:text-[34px]">Hi, I’m Tom.</h2>
 					<p>Welcome to <strong>Christ’s Love and Majesty Ministries,</strong>&nbsp; CLAMcentral for short.</p>
 					<p>Quality Children’s Ministry resources for people like yourself, people serving God by working with kids.</p>
@@ -68,7 +68,7 @@ const star = 'M46.976,57.227c-0.422,0-0.834-0.104-1.228-0.312l-13.167-6.921c-0.6
 				</div>
 			</section>
 
-			<p class="mx-auto mt-6 max-w-[1038px] text-center text-[20px] leading-[1.4]">
+			<p class="mx-auto mt-6 max-w-[1038px] text-center text-[clamp(18px,1.57vw,22px)] leading-[1.4]">
 				<strong class="text-gray-1">NEW!</strong> Choose from hundreds of Bible Learning Activities in my library of BLA Packs. Curated and categorized Sunday School activities ready to add light and energy to your regular lesson plans.
 			</p>
 
@@ -98,7 +98,7 @@ const star = 'M46.976,57.227c-0.422,0-0.834-0.104-1.228-0.312l-13.167-6.921c-0.6
 					<a href="https://youtu.be/nbbBzwRbank" class="block transition-opacity hover:opacity-90">
 						<img src="/images/intro-video.webp" alt="Watch: Cage-Free Bible Learning Activities" width="1100" height="643" loading="lazy" class="h-auto w-full" />
 					</a>
-					<div class="max-w-[377px] text-[20px] leading-[1.35]">
+					<div class="max-w-[377px] text-[clamp(18px,1.57vw,22px)] leading-[1.35]">
 						<h3 class="mb-1 text-[22px] leading-[1.4] font-bold text-ink">Revolutionary? You decide...</h3>
 						<p>If you’ve ever wished you had a way to breathe some life into a bland but otherwise OK lesson...</p>
 						<p>...by this Sunday, you will have it.</p>
@@ -122,13 +122,13 @@ const star = 'M46.976,57.227c-0.422,0-0.834-0.104-1.228-0.312l-13.167-6.921c-0.6
 
 			<!-- ===== Newsletter sign-up ===== -->
 			<section class="mt-12 text-center">
-				<p class="mx-auto max-w-[1064px]">
+				<p class="mx-auto max-w-[1064px] text-[clamp(18px,1.57vw,22px)]">
 					<strong>Join the over 1,000 members on our mailing lists.</strong> Sign up to receive the monthly CLAMcentral Regulars Newsletter. The Newsletter will alert you to any and all updates to the BLA Packs and other key Children’s Ministry resources.
 				</p>
 				<form id="signup" class="mt-8 grid gap-[15px] md:grid-cols-[1fr_1fr_236px]" action={activeCampaign.action} method="post">
 <AcFields />
-					<input type="text" name="fullname" placeholder="Name" aria-label="Name" class="h-[51px] rounded-[3px] bg-[#fffce9] px-4 font-button text-[14px] text-[#111]" />
-					<input type="email" name="email" placeholder="Email" aria-label="Email" required class="h-[51px] rounded-[3px] bg-[#fffce9] px-4 font-button text-[14px] text-[#111]" />
+					<input type="text" name="fullname" placeholder="Name" aria-label="Name" class="h-[51px] rounded-[3px] border border-teal-form bg-[#fffce9] px-4 font-button text-[14px] text-[#111]" />
+					<input type="email" name="email" placeholder="Email" aria-label="Email" required class="h-[51px] rounded-[3px] border border-teal-form bg-[#fffce9] px-4 font-button text-[14px] text-[#111]" />
 					<button type="submit" class="h-[51px] rounded-[7px] bg-teal-form text-[24px] font-bold tracking-[1px] text-white transition-opacity hover:opacity-85" style="font-family: Roboto, Arial, sans-serif">Sign Up</button>
 				</form>
 			</section>
