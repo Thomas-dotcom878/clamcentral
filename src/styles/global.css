@@ -41,3 +41,5 @@
 
 /* Short pages: the page content stretches so the footer sits at the bottom of the screen. */
 body > main { flex: 1 0 auto; }
+/* Full-width color bands (100vw) must not cause a sideways scrollbar on Windows. */
+body { overflow-x: clip; }
