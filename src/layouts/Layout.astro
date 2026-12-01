@@ -3,15 +3,21 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import DonateModal from '../components/DonateModal.astro';
+import { siteUrl, defaultDescription, descriptions, noIndex } from '../data/seo';
 
 interface Props {
 	title?: string;
 	description?: string;
+	image?: string;
 }
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/';
 const {
 	title = 'CLAMcentral',
-	description = 'Free Children’s Ministry resources: Bible Learning Activities, object lessons and Sunday School curriculum.',
+	description = descriptions[path] ?? defaultDescription,
+	image = '/images/share.jpg',
 } = Astro.props;
+const canonical = siteUrl + path;
+const imageUrl = siteUrl + image;
 ---
 
 <!doctype html>
@@ -20,6 +26,17 @@ const {
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		{noIndex.has(path) && <meta name="robots" content="noindex" />}
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="CLAMcentral" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={imageUrl} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
 		<link rel="icon" type="image/png" href="/favicon-32.png" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />

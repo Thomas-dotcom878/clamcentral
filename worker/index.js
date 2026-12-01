@@ -6,6 +6,8 @@ export default {
   async fetch(request, env) {
     const url0 = new URL(request.url);
     if (url0.pathname === '/api/donate') return donate(request, env);
+    const moved = redirectFor(url0.pathname);
+    if (moved) return Response.redirect(new URL(moved, url0.origin).toString(), 301);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405 });
     }
@@ -119,4 +121,43 @@ async function stripe(env, path, params) {
 
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+}
+
+// ------------------------------------------------------------------
+// Old WordPress addresses -> their new homes (permanent redirects).
+// Only used for addresses that are not a page or file on the new site.
+// ------------------------------------------------------------------
+const REDIRECTS = {
+  '/privacy-policy': '/privacy/',
+  '/terms-and-conditions': '/terms/',
+  '/contact': '/support/',
+  '/contact-us': '/support/',
+  '/clamcentral-regulars': '/newsletter/',
+  '/80-weeks': '/sunday-school-ideas/',
+  '/my/donation': '/donate/',
+  '/home': '/',
+  '/blog': '/',
+  '/feed': '/',
+  '/comments/feed': '/',
+  '/wp-admin': '/',
+  '/wp-login.php': '/',
+  '/shop': '/donate/',
+  '/checkout': '/donate/',
+  '/cart': '/donate/',
+  '/dashboard': '/',
+  '/customer-dashboard': '/',
+  '/order-confirmation': '/',
+  '/saved-items': '/',
+  '/login': '/',
+  '/account': '/',
+};
+
+function redirectFor(pathname) {
+  const p = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  if (REDIRECTS[p]) return REDIRECTS[p];
+  if (p.startsWith('/my/')) return '/donate/';          // other old SureCart pages
+  if (p.startsWith('/wp-admin/') || p.startsWith('/wp-json')) return '/';
+  if (/^\/(category|tag|author)\//.test(p)) return '/';   // old WordPress archive pages
+  if (/^\/\d{4}\/\d{2}\//.test(p)) return '/';             // old dated blog URLs
+  return null;
 }

@@ -37,7 +37,7 @@ const card = 'flex items-start gap-6 rounded-[8px] px-6 py-3 shadow-[0_19px_100p
 				{
 					blaPacks.map((p) => (
 						<div class:list={[card, 'bg-white']}>
-							<img src={`/images/bla/${p.image}.webp`} alt="" width="106" height="137" loading="lazy" class="w-[80px] shrink-0 md:w-[106px]" />
+							<img src={`/images/bla/${p.image}.webp`} alt={p.title} width="106" height="137" loading="lazy" class="w-[80px] shrink-0 md:w-[106px]" />
 							<div class="pt-2 text-[clamp(18px,1.57vw,22px)] leading-[1.4]">
 								<h3 class="text-[20px] leading-[1.4] font-bold text-ink md:text-[24px]">{p.title}</h3>
 								<p class="mb-1" set:html={p.text} />
