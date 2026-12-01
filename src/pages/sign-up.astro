@@ -1,0 +1,15 @@
+---
+// Welcome / newsletter sign-up page.
+import Layout from '../layouts/Layout.astro';
+import RegularsSignup from '../components/RegularsSignup.astro';
+---
+
+<Layout title="Sign Up - clamcentral.com">
+	<main class="pt-12 pb-8">
+		<div class="mx-auto max-w-[1038px] px-4">
+			<h1 style="font-size:clamp(35px, 3.64vw, 51px);line-height:1.30;color:rgb(12, 17, 21);text-align:center;font-weight:700">WELCOME!</h1>
+			<p style="font-size:clamp(20px, 2vw, 28px);line-height:1.50;color:rgb(0, 0, 0);text-align:center;margin-top:12px">God has called you to frontline Children's Ministry. And He's called us to supply the training and resources for your success.</p>
+		</div>
+		<RegularsSignup sectionBg="#ffffff" perks={["Follow the progress of <strong>Sunday School Ideas</strong> and our growing list of Kids Ministry resources.", "Be the first to know about <strong>new resources</strong> as they arrive.", "The newsletter is sent to your email address <strong>once a month</strong> (more or less predictably!)"]} />
+	</main>
+</Layout>

@@ -38,3 +38,6 @@
     font-weight: 700;
   }
 }
+
+/* Short pages: the page content stretches so the footer sits at the bottom of the screen. */
+body > main { flex: 1 0 auto; }
