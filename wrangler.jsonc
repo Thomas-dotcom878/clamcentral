@@ -3,6 +3,6 @@
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   "assets": { "directory": "./dist", "binding": "ASSETS" },
-  "vars": { "STRIPE_MONTHLY_PRODUCT": "prod_ViKj0VrpaNScGt" },
+  "vars": { "STRIPE_MONTHLY_PRODUCT": "prod_VkDZkrgUuHgeyB" },
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "clamcentral-files" }]
 }
