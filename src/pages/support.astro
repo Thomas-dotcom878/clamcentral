@@ -8,13 +8,48 @@ import Layout from '../layouts/Layout.astro';
 		<div class="mx-auto max-w-[1038px]">
 			<h1 style="font-size:clamp(34px, 3.57vw, 50px);line-height:1.30;color:rgb(51, 51, 51);text-align:center;margin-bottom:16px"><strong>Contact Us!</strong></h1>
 			<p style="font-size:clamp(18px, 1.57vw, 22px);line-height:1.40;color:rgb(70, 70, 70);text-align:center">You'll receive an email from us soon. Please, as they say at all websites, check your spam filter to be sure. You can use this form to request support, ask questions, make suggestions or plea for mercy. When you hit the Send Message button you'll hop back to our Home page.</p>
-			<!-- TODO: connect this form to an email service (it doesn't send yet) -->
-			<form class="mx-auto mt-10 max-w-[815px] space-y-[10px] rounded-[6px] bg-[#7bb1af] p-[11px]" action="#" method="post">
-				<input type="text" name="name" placeholder="Name" aria-label="Name" class="h-[55px] w-full rounded-[4px] bg-white px-4 font-button text-[16px]" />
+			<!-- Contact form: messages are emailed to tom@clamcentral.com by Web3Forms (free plan, 250 a month).
+			     The access key below is meant to be public. Manage it at https://web3forms.com -->
+			<form id="contact-form" class="mx-auto mt-10 max-w-[815px] space-y-[10px] rounded-[6px] bg-[#7bb1af] p-[11px]" action="https://api.web3forms.com/submit" method="post">
+				<input type="hidden" name="access_key" value="e5ace7f7-e132-4191-87ff-a4cc3d7cde7c" />
+				<input type="hidden" name="subject" value="New message from the CLAMcentral Contact Us page" />
+				<input type="hidden" name="from_name" value="CLAMcentral website" />
+				<input type="hidden" name="redirect" value="https://www.clamcentral.com/support/?sent=1" />
+				<input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
+				<input type="text" name="name" placeholder="Name" aria-label="Name" required class="h-[55px] w-full rounded-[4px] bg-white px-4 font-button text-[16px]" />
 				<input type="email" name="email" placeholder="Email" aria-label="Email" required class="h-[55px] w-full rounded-[4px] bg-white px-4 font-button text-[16px]" />
-				<textarea name="message" placeholder="Type your message here..." aria-label="Message" rows="5" class="w-full rounded-[4px] bg-white px-4 py-3 font-button text-[16px]"></textarea>
-				<div class="py-3 text-center"><button type="submit" class="w-full max-w-[650px] rounded-[14px] bg-[#05053d] py-4 font-button text-[18px] text-white hover:opacity-85">Send message</button></div>
+				<textarea name="message" placeholder="Type your message here..." aria-label="Message" rows="5" required class="w-full rounded-[4px] bg-white px-4 py-3 font-button text-[16px]"></textarea>
+				<div class="py-3 text-center"><button type="submit" class="w-full max-w-[650px] rounded-[14px] bg-[#05053d] py-4 font-button text-[18px] text-white hover:opacity-85 disabled:opacity-60">Send message</button></div>
 			</form>
+			<div id="contact-sent" class="mx-auto mt-10 hidden max-w-[815px] rounded-[6px] bg-[#7bb1af] px-6 py-10 text-center text-white" role="status">
+				<p class="text-[28px] font-bold">Thanks! Your message is on its way.</p>
+				<p class="mt-2 text-[20px]">We'll reply to the email address you gave us as soon as we can.</p>
+			</div>
+			<p id="contact-error" class="mx-auto mt-4 hidden max-w-[815px] text-center text-[18px] font-bold text-[#b00020]" role="alert"></p>
+			<script is:inline>
+			(() => {
+				const form = document.getElementById('contact-form');
+				const sent = document.getElementById('contact-sent');
+				const err = document.getElementById('contact-error');
+				const done = () => { form.classList.add('hidden'); sent.classList.remove('hidden'); };
+				if (new URLSearchParams(location.search).get('sent') === '1') done();
+				form.addEventListener('submit', async (e) => {
+					e.preventDefault();
+					const btn = form.querySelector('button');
+					btn.disabled = true; btn.textContent = 'Sending…'; err.classList.add('hidden');
+					try {
+						const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+						const data = await res.json();
+						if (!data.success) throw new Error(data.message);
+						done();
+					} catch (x) {
+						err.textContent = 'Sorry, your message could not be sent. Please try again in a moment.';
+						err.classList.remove('hidden');
+						btn.disabled = false; btn.textContent = 'Send message';
+					}
+				});
+			})();
+			</script>
 		</div>
 	</main>
 </Layout>
