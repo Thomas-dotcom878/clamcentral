@@ -2,7 +2,15 @@
   "name": "clamcentral",
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
-  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // "run_worker_first" lets the Worker keep the search index private
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/_search/*"] },
   "vars": { "STRIPE_MONTHLY_PRODUCT": "prod_VkDZkrgUuHgeyB" },
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "clamcentral-files" }]
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "clamcentral-files" }],
+  // Search log. Cloudflare creates the database on the first deploy.
+  "d1_databases": [{ "binding": "SEARCH_DB", "database_name": "clamcentral-search" }],
+  // Daily search report email. Needs clamcentral.com set up in Cloudflare
+  // Email Service and tom@clamcentral.com verified.
+  "send_email": [{ "name": "REPORT_EMAIL", "destination_address": "tom@clamcentral.com" }],
+  // 12:00 UTC = 7 AM Eastern (8 AM during daylight saving time)
+  "triggers": { "crons": ["0 12 * * *"] }
 }

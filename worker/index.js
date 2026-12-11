@@ -2,10 +2,16 @@
 // Website pages and images are served first by Cloudflare's static assets;
 // this code only runs when a path isn't part of the website itself,
 // e.g. /all-access/new-testament/clambake-curriculum-1nt.zip
+import { handleSearch, handleReport, dailyReport } from './search.js';
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url0 = new URL(request.url);
     if (url0.pathname === '/api/donate') return donate(request, env);
+    if (url0.pathname === '/api/search') return handleSearch(request, env, ctx);
+    if (url0.pathname === '/api/search-report') return handleReport(request, env);
+    // The search index is read by the Worker only, not downloadable by visitors.
+    if (url0.pathname.startsWith('/_search/')) return notFound();
     const moved = redirectFor(url0.pathname);
     if (moved) return Response.redirect(new URL(moved, url0.origin).toString(), 301);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -36,6 +42,11 @@ export default {
       status = 206;
     }
     return new Response(obj.body, { status, headers });
+  },
+
+  // Daily search report email (time set in wrangler.jsonc "triggers")
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(dailyReport(env));
   },
 };
 

@@ -19,6 +19,7 @@ const donate = topNav.find((l) => l.label === 'DONATE');
 				</ul>
 			</div>
 			{donate && <a href={donate.href} class="py-1 hover:text-lime">{donate.label}</a>}
+			<a href="/search/" class="py-1 hover:text-lime" aria-label="Search" title="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>
 		</nav>
 	</div>
 </header>
