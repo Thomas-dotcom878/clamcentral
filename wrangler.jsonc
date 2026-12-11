@@ -15,11 +15,10 @@
   "triggers": { "crons": ["0 12 * * *"] },
 
   // Settings for pull-request previews (Cloudflare builds one for each PR).
-  // Previews read the same download files, but keep their own search log
-  // and send no report emails.
+  // Previews read the same download files, but keep no search log
+  // and send no report emails (search still works).
   "previews": {
     "vars": { "STRIPE_MONTHLY_PRODUCT": "prod_VkDZkrgUuHgeyB" },
-    "r2_buckets": [{ "binding": "FILES", "bucket_name": "clamcentral-files" }],
-    "d1_databases": [{ "binding": "SEARCH_DB", "database_name": "clamcentral-search-preview" }]
+    "r2_buckets": [{ "binding": "FILES", "bucket_name": "clamcentral-files" }]
   }
 }
