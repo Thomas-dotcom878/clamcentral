@@ -1,0 +1,101 @@
+---
+// Search page. Results come from the Worker (/api/search, worker/search.js),
+// which searches the index built by scripts/build-search-index.mjs.
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Search - clamcentral.com" description="Search CLAMcentral's free Sunday school lessons, Bible learning activities, object lessons and videos.">
+	<main class="px-4 pt-12 pb-20" style="background: #fffce9">
+		<div class="mx-auto max-w-[900px]">
+			<h1 class="text-center" style="font-size:clamp(31px, 3.29vw, 46px);line-height:1.30;color:rgb(51, 51, 51)"><strong>What are you looking for?</strong></h1>
+			<p class="mt-2 text-center" style="font-size:clamp(18px, 1.57vw, 22px);line-height:1.60;color:rgb(70, 70, 70)">Search every lesson, activity pack and video. Try a Bible story, a topic or a kind of activity.</p>
+			<form id="search-form" class="mt-8 flex gap-2" role="search" action="/search/" method="get">
+				<label for="q" class="sr-only">Search</label>
+				<input id="q" name="q" type="search" maxlength="200" autocomplete="off" placeholder="e.g. Daniel, Christmas game, forgiveness" class="min-w-0 flex-1 rounded-[5px] border-2 border-[#7bb1af] bg-white px-4 py-3 text-[20px] focus:border-[#135ca4] focus:outline-none" />
+				<button type="submit" class="cursor-pointer rounded-[5px] px-6 py-3 font-button text-[18px] font-bold tracking-[2px] text-white hover:opacity-85" style="background:rgb(19, 92, 164)">SEARCH</button>
+			</form>
+			<p id="search-status" class="mt-6 text-[18px] text-[rgb(70,70,70)]" aria-live="polite"></p>
+			<div id="search-results" class="mt-4 space-y-4"></div>
+			<div id="search-videos" class="mt-10 hidden">
+				<h2 class="mb-4 text-[24px] font-bold text-[rgb(51,51,51)]">Videos you might like</h2>
+				<div id="search-video-list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+			</div>
+		</div>
+	</main>
+</Layout>
+
+<script is:inline>
+(() => {
+	const form = document.getElementById('search-form');
+	const input = document.getElementById('q');
+	const status = document.getElementById('search-status');
+	const list = document.getElementById('search-results');
+	const vbox = document.getElementById('search-videos');
+	const vlist = document.getElementById('search-video-list');
+	const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+	async function run(q, push) {
+		q = q.trim();
+		if (!q) return;
+		if (push) history.pushState(null, '', '/search/?q=' + encodeURIComponent(q));
+		status.textContent = 'Searching…';
+		list.innerHTML = '';
+		vbox.classList.add('hidden');
+		let data;
+		try {
+			const res = await fetch('/api/search?q=' + encodeURIComponent(q));
+			data = await res.json();
+			if (data.error) throw new Error(data.error);
+		} catch (e) {
+			status.textContent = 'Sorry, search is not working right now. Please try again in a minute.';
+			return;
+		}
+		const n = data.results.length;
+		if (!n && !data.videos.length) {
+			status.innerHTML = 'Nothing matched <strong>' + esc(q) + '</strong> yet. Try fewer or different words, or <a class="underline" href="/support/">tell us what you need</a>. We read every search and keep adding resources.';
+			return;
+		}
+		status.innerHTML = data.close
+			? 'Nothing matched all of <strong>' + esc(q) + '</strong>. These match some of your words:'
+			: n
+				? n + ' result' + (n === 1 ? '' : 's') + ' for <strong>' + esc(q) + '</strong>'
+				: 'No downloads matched <strong>' + esc(q) + '</strong>, but these videos might help:';
+		list.innerHTML = data.results
+			.map(
+				(r) =>
+					'<a href="' + esc(r.url) + '" class="block rounded-[8px] bg-white px-6 py-4 shadow-[0_19px_100px_rgba(0,0,0,0.09)] hover:ring-2 hover:ring-[#7bb1af]">' +
+					'<div class="text-[21px] font-bold text-[#135ca4]">' + esc(r.title) + '</div>' +
+					(r.type === 'download' && r.pageTitle ? '<div class="text-[15px] text-[rgb(100,100,100)]">Download on: ' + esc(r.pageTitle) + '</div>' : '') +
+					(r.files && r.files.length ? '<div class="mt-1 text-[16px] text-[rgb(51,51,51)]">Matching files: ' + esc(r.files.join(', ')) + '</div>' : '') +
+					(r.snippet ? '<p class="mt-1 text-[16px] leading-snug text-[rgb(70,70,70)]">' + esc(r.snippet) + '</p>' : '') +
+					'</a>',
+			)
+			.join('');
+		if (data.videos.length) {
+			vlist.innerHTML = data.videos
+				.map(
+					(v) =>
+						'<a href="' + esc(v.url) + '" target="_blank" rel="noopener" class="block overflow-hidden rounded-[8px] bg-white shadow-[0_19px_100px_rgba(0,0,0,0.09)] hover:ring-2 hover:ring-[#7bb1af]">' +
+						'<img src="' + esc(v.thumb) + '" alt="" width="320" height="180" loading="lazy" class="aspect-video w-full object-cover">' +
+						'<div class="px-3 py-2 text-[16px] font-semibold leading-snug">' + esc(v.title) + '</div></a>',
+				)
+				.join('');
+			vbox.classList.remove('hidden');
+		}
+	}
+
+	form.addEventListener('submit', (e) => {
+		e.preventDefault();
+		run(input.value, true);
+	});
+	window.addEventListener('popstate', () => {
+		input.value = new URLSearchParams(location.search).get('q') || '';
+		run(input.value, false);
+	});
+	const start = new URLSearchParams(location.search).get('q');
+	if (start) {
+		input.value = start;
+		run(start, false);
+	} else input.focus();
+})();
+</script>

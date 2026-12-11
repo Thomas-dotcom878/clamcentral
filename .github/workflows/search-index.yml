@@ -1,0 +1,44 @@
+# Rebuilds the site search index (public/_search/index.json) from the live
+# downloads on www.clamcentral.com and the YouTube channel, then commits it.
+# The commit to main makes Cloudflare deploy the site with the new index.
+#
+# Runs every Monday, and any time from GitHub: Actions → "Search index" → Run workflow.
+# Needs the repository secret YOUTUBE_API_KEY (Settings → Secrets and variables → Actions)
+# for videos; without it, the index is built without videos.
+name: Search index
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * 1'
+
+permissions:
+  contents: write
+
+concurrency: search-index
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run search-index
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - name: Commit the new index
+        run: |
+          if git diff --quiet -- public/_search/index.json; then
+            echo "Index unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/_search/index.json
+          git commit -m "Search index: rebuilt"
+          git push
