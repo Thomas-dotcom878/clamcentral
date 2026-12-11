@@ -6,8 +6,9 @@
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/_search/*"] },
   "vars": { "STRIPE_MONTHLY_PRODUCT": "prod_VkDZkrgUuHgeyB" },
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "clamcentral-files" }],
-  // Search log. Cloudflare creates the database on the first deploy.
-  "d1_databases": [{ "binding": "SEARCH_DB", "database_name": "clamcentral-search" }],
+  // Search log (D1 database "clamcentral-search"). Turn on once the database
+  // exists: add its database_id from Cloudflare → Storage & Databases → D1.
+  // "d1_databases": [{ "binding": "SEARCH_DB", "database_name": "clamcentral-search", "database_id": "PASTE-ID-HERE" }],
   // Daily search report email. Needs clamcentral.com set up in Cloudflare
   // Email Service and tom@clamcentral.com verified.
   // Turn on (remove the // below) once that's done; Cloudflare refuses the deploy before then.
