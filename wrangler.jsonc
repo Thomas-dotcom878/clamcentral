@@ -10,7 +10,8 @@
   "d1_databases": [{ "binding": "SEARCH_DB", "database_name": "clamcentral-search" }],
   // Daily search report email. Needs clamcentral.com set up in Cloudflare
   // Email Service and tom@clamcentral.com verified.
-  "send_email": [{ "name": "REPORT_EMAIL", "destination_address": "tom@clamcentral.com" }],
+  // Turn on (remove the // below) once that's done; Cloudflare refuses the deploy before then.
+  // "send_email": [{ "name": "REPORT_EMAIL", "destination_address": "tom@clamcentral.com" }],
   // 12:00 UTC = 7 AM Eastern (8 AM during daylight saving time)
   "triggers": { "crons": ["0 12 * * *"] }
 }
