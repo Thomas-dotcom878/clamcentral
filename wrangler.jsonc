@@ -6,13 +6,20 @@
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/_search/*"] },
   "vars": { "STRIPE_MONTHLY_PRODUCT": "prod_VkDZkrgUuHgeyB" },
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "clamcentral-files" }],
-  // Search log (D1 database "clamcentral-search"). Turn on once the database
-  // exists: add its database_id from Cloudflare → Storage & Databases → D1.
-  // "d1_databases": [{ "binding": "SEARCH_DB", "database_name": "clamcentral-search", "database_id": "PASTE-ID-HERE" }],
+  // Search log. Cloudflare creates the database on the first deploy.
+  "d1_databases": [{ "binding": "SEARCH_DB", "database_name": "clamcentral-search" }],
   // Daily search report email. Needs clamcentral.com set up in Cloudflare
   // Email Service and tom@clamcentral.com verified.
-  // Turn on (remove the // below) once that's done; Cloudflare refuses the deploy before then.
-  // "send_email": [{ "name": "REPORT_EMAIL", "destination_address": "tom@clamcentral.com" }],
+  "send_email": [{ "name": "REPORT_EMAIL", "destination_address": "tom@clamcentral.com" }],
   // 12:00 UTC = 7 AM Eastern (8 AM during daylight saving time)
-  "triggers": { "crons": ["0 12 * * *"] }
+  "triggers": { "crons": ["0 12 * * *"] },
+
+  // Settings for pull-request previews (Cloudflare builds one for each PR).
+  // Previews read the same download files, but keep their own search log
+  // and send no report emails.
+  "previews": {
+    "vars": { "STRIPE_MONTHLY_PRODUCT": "prod_VkDZkrgUuHgeyB" },
+    "r2_buckets": [{ "binding": "FILES", "bucket_name": "clamcentral-files" }],
+    "d1_databases": [{ "binding": "SEARCH_DB", "database_name": "clamcentral-search-preview" }]
+  }
 }
