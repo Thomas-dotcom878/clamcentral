@@ -14,7 +14,7 @@
 // ============================================================
 
 const REPORT_FROM = 'search-report@clamcentral.com';
-const MAX_RESULTS = 20;
+const MAX_RESULTS = 30;
 const MAX_VIDEOS = 6;
 const KEEP_LOG_DAYS = 400;
 
@@ -122,8 +122,7 @@ export async function search(env, origin, query) {
 	}
 	found.sort((a, b) => b[1] - a[1]);
 
-	// Group: PDFs inside a pack roll up into the pack. Results point to the
-	// page that offers the download.
+	// One result per pack, single PDF (also each PDF inside a pack) or page.
 	const groups = new Map();
 	const videos = [];
 	for (const [i, s] of found) {
@@ -132,23 +131,18 @@ export async function search(env, origin, query) {
 			if (videos.length < MAX_VIDEOS) videos.push({ title: it.title, url: it.url, thumb: it.thumb, channel: it.channel });
 			continue;
 		}
-		const key = it.type === 'page' ? 'page:' + it.url : 'dl:' + it.download;
-		let g = groups.get(key);
-		if (!g) {
-			g = {
-				type: it.type === 'page' ? 'page' : 'download',
-				title: it.type === 'file' ? it.inPack : it.title,
-				url: it.url,
-				pageTitle: it.pageTitle,
-				score: 0,
-				files: [],
-				snippet: '',
-			};
-			groups.set(key, g);
-		}
-		g.score = Math.max(g.score, s);
-		if (it.type === 'file' && g.files.length < 5) g.files.push(it.title);
-		if (!g.snippet) g.snippet = snippet(it.type === 'file' || it.type === 'download' ? (it.text || '') : it.description || it.text || '', qwords);
+		const key = it.type === 'page' ? 'page:' + it.url : it.type === 'file' ? 'file:' + it.download + '/' + it.file : 'dl:' + it.download;
+		if (groups.has(key)) continue;
+		groups.set(key, {
+			type: it.type === 'page' ? 'page' : it.type === 'file' || /\.pdf$/i.test(it.download || '') ? 'pdf' : 'pack',
+			title: it.title,
+			url: it.url,
+			inPack: it.type === 'file' ? it.inPack : undefined,
+			page: it.type === 'page' ? undefined : it.page,
+			pageTitle: it.type === 'page' ? undefined : it.pageTitle,
+			score: s,
+			snippet: snippet(it.type === 'page' ? it.description || it.text || '' : it.text || '', qwords),
+		});
 	}
 	const results = [...groups.values()]
 		.sort((a, b) => b.score - a.score)
@@ -217,7 +211,7 @@ async function logSearch(env, out) {
 				out.query.toLowerCase().replace(/\s+/g, ' '),
 				out.close ? 0 : out.results.length,
 				out.close ? out.results.length : 0,
-				JSON.stringify(out.results.map((r) => r.title)),
+				JSON.stringify(out.results.map((r) => (r.inPack ? `${r.title} (in ${r.inPack})` : r.title))),
 				JSON.stringify(out.videos.map((v) => v.title)),
 			)
 			.run();

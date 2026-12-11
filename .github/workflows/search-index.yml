@@ -3,8 +3,13 @@
 # The commit to main makes Cloudflare deploy the site with the new index.
 #
 # Runs every Monday, and any time from GitHub: Actions → "Search index" → Run workflow.
-# Needs the repository secret YOUTUBE_API_KEY (Settings → Secrets and variables → Actions)
-# for videos; without it, the index is built without videos.
+# It also copies the PDFs inside every zip to the R2 bucket (under /pdfs/...),
+# so a search result can open one PDF instead of the whole zip.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   YOUTUBE_API_KEY        for videos (without it: no videos)
+#   R2_ACCESS_KEY_ID       } an R2 API token with Object Read & Write on
+#   R2_SECRET_ACCESS_KEY   } clamcentral-files (without them: results open the pack's page)
 name: Search index
 
 on:
@@ -20,6 +25,7 @@ concurrency: search-index
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,6 +37,9 @@ jobs:
       - run: npm run search-index
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: bbeeb457ae197b395f1243c939bd081c
       - name: Commit the new index
         run: |
           if git diff --quiet -- public/_search/index.json; then

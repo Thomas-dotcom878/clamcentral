@@ -60,15 +60,21 @@ import Layout from '../layouts/Layout.astro';
 			: n
 				? n + ' result' + (n === 1 ? '' : 's') + ' for <strong>' + esc(q) + '</strong>'
 				: 'No downloads matched <strong>' + esc(q) + '</strong>, but these videos might help:';
+		const label = { pdf: 'PDF', pack: 'Download pack', page: 'Page' };
 		list.innerHTML = data.results
 			.map(
 				(r) =>
-					'<a href="' + esc(r.url) + '" class="block rounded-[8px] bg-white px-6 py-4 shadow-[0_19px_100px_rgba(0,0,0,0.09)] hover:ring-2 hover:ring-[#7bb1af]">' +
-					'<div class="text-[21px] font-bold text-[#135ca4]">' + esc(r.title) + '</div>' +
-					(r.type === 'download' && r.pageTitle ? '<div class="text-[15px] text-[rgb(100,100,100)]">Download on: ' + esc(r.pageTitle) + '</div>' : '') +
-					(r.files && r.files.length ? '<div class="mt-1 text-[16px] text-[rgb(51,51,51)]">Matching files: ' + esc(r.files.join(', ')) + '</div>' : '') +
+					'<div class="rounded-[8px] bg-white px-6 py-4 shadow-[0_19px_100px_rgba(0,0,0,0.09)]">' +
+					'<div class="text-[13px] font-bold tracking-[1px] text-[#7bb1af] uppercase">' + label[r.type] + '</div>' +
+					'<a href="' + esc(r.url) + '"' + (r.type === 'pdf' ? ' target="_blank" rel="noopener"' : '') + ' class="text-[21px] font-bold text-[#135ca4] hover:underline">' + esc(r.title) + '</a>' +
+					(r.inPack || r.pageTitle
+						? '<div class="text-[15px] text-[rgb(100,100,100)]">' +
+							(r.inPack ? 'Part of <strong>' + esc(r.inPack) + '</strong>' : '') +
+							(r.pageTitle ? (r.inPack ? ' · ' : '') + 'from <a class="underline" href="' + esc(r.page) + '">' + esc(r.pageTitle) + '</a>' : '') +
+							'</div>'
+						: '') +
 					(r.snippet ? '<p class="mt-1 text-[16px] leading-snug text-[rgb(70,70,70)]">' + esc(r.snippet) + '</p>' : '') +
-					'</a>',
+					'</div>',
 			)
 			.join('');
 		if (data.videos.length) {

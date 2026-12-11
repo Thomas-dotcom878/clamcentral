@@ -27,11 +27,14 @@
 //                       (e.g. <folder>/bla-packs/board-games-pack-vol-2.zip)
 // ============================================================
 
-import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { readdir, readFile, writeFile, mkdir, mkdtemp, copyFile, rm } from 'node:fs/promises';
+import { existsSync, createWriteStream } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { unzipSync } from 'fflate';
+import { spawnSync } from 'node:child_process';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { extractText, getDocumentProxy } from 'unpdf';
 
 const SITE = 'https://www.clamcentral.com';
@@ -115,14 +118,29 @@ for (const file of await htmlFiles(dist)) {
 }
 
 // ---------- 2. text of every PDF in every download ----------
-async function getBytes(href) {
+// Each download is saved to a temporary folder; zips are unpacked there with
+// the "unzip" program (zips can be bigger than memory allows).
+//
+// PDFs inside zips: when R2 upload keys are set (R2_ACCESS_KEY_ID,
+// R2_SECRET_ACCESS_KEY, R2_ACCOUNT_ID), each unpacked pack is copied to the
+// R2 bucket under pdfs/<zip address without .zip>/..., e.g.
+//   /pdfs/bla-packs/board-games-pack-vol-2/Board Games 2 - Faith.pdf
+// so search results can open a single PDF. Unchanged files are skipped.
+const BUCKET = 'clamcentral-files';
+const r2 = process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && process.env.R2_ACCOUNT_ID;
+const work = await mkdtemp(join(tmpdir(), 'search-index-'));
+
+async function saveDownload(href, dest) {
 	if (filesDir) {
 		const p = join(filesDir, ...decodeURI(href).split('/').filter(Boolean));
-		return existsSync(p) ? new Uint8Array(await readFile(p)) : null;
+		if (!existsSync(p)) return false;
+		await copyFile(p, dest);
+		return true;
 	}
 	const res = await fetch(SITE + encodeURI(decodeURI(href)));
-	if (!res.ok) return null;
-	return new Uint8Array(await res.arrayBuffer());
+	if (!res.ok || !res.body) return false;
+	await pipeline(Readable.fromWeb(res.body), createWriteStream(dest));
+	return true;
 }
 
 async function pdfText(bytes) {
@@ -135,47 +153,67 @@ async function pdfText(bytes) {
 	}
 }
 
+async function pdfFiles(folder, prefix = '') {
+	const list = [];
+	for (const e of await readdir(join(folder, prefix), { withFileTypes: true })) {
+		const rel = prefix ? prefix + '/' + e.name : e.name;
+		if (e.isDirectory()) {
+			if (e.name !== '__MACOSX') list.push(...(await pdfFiles(folder, rel)));
+		} else if (/\.pdf$/i.test(e.name) && !e.name.startsWith('._')) list.push(rel);
+	}
+	return list.sort();
+}
+
+// Address of a single PDF from a zip: pdfs/<zip address without .zip>/<path in zip>,
+// leaving out a top folder that just repeats the zip's name.
+function pdfAddress(zipHref, entry, entries) {
+	const base = '/pdfs' + decodeURI(zipHref).replace(/\.zip$/i, '');
+	const top = entry.split('/')[0];
+	const allInTop = entries.every((e) => e.startsWith(top + '/'));
+	return base + '/' + (allInTop ? entry.slice(top.length + 1) : entry);
+}
+
 const items = [...pages];
 const problems = [];
 let pdfCount = 0;
+let uploaded = 0;
 
 for (const [href, d] of [...downloads].sort()) {
 	if (d.pages.size === 0) {
 		problems.push(`left out (only on thank-you pages): ${href}`);
 		continue;
 	}
-	const bytes = await getBytes(href);
-	if (!bytes) {
+	const fileName = decodeURI(href).split('/').pop();
+	const saved = join(work, 'download');
+	if (!(await saveDownload(href, saved))) {
 		problems.push(`could not open: ${href}`);
 		continue;
 	}
-	const fileName = decodeURI(href).split('/').pop();
 	const pageUrl = [...d.pages][0];
-	const base = {
-		page: pageUrl,
-		pageTitle: d.pageTitles.get(pageUrl),
-		download: fileName,
-	};
+	const base = { page: pageUrl, pageTitle: d.pageTitles.get(pageUrl), download: fileName };
 	const label = [...d.labels].join(' / ');
 	const title = label || fileTitle(fileName);
 
 	if (/\.pdf$/i.test(href)) {
 		pdfCount++;
-		const text = await pdfText(bytes);
+		const text = await pdfText(new Uint8Array(await readFile(saved)));
 		if (text.split(' ').length < 20) problems.push(`little or no text (scanned or picture-only?): ${href}`);
-		items.push({ type: 'download', title, url: pageUrl, ...base, text: clip([d.context, text].filter(Boolean).join(' ')) });
+		// a single PDF: the result opens it directly
+		items.push({ type: 'download', title, url: href, ...base, text: clip([d.context, text].filter(Boolean).join(' ')) });
+		await rm(saved, { force: true });
 		continue;
 	}
 
-	// a zip: one entry for the pack, one for each PDF in it
-	let entries;
-	try {
-		entries = unzipSync(bytes, { filter: (f) => /\.pdf$/i.test(f.name) && !/(^|\/)__MACOSX\//.test(f.name) });
-	} catch {
-		problems.push(`could not unzip: ${href}`);
+	// a zip: one entry for the pack (opens its page), one for each PDF in it
+	const unpacked = join(work, 'unpacked');
+	await rm(unpacked, { recursive: true, force: true });
+	const un = spawnSync('unzip', ['-qq', '-o', saved, '*.pdf', '*.PDF', '-x', '__MACOSX/*', '-d', unpacked], { encoding: 'utf8' });
+	await rm(saved, { force: true });
+	if (un.status !== 0 && un.status !== 11 && un.status !== 1) {
+		problems.push(`could not unzip: ${href} (${(un.stderr || '').trim().split('\n')[0]})`);
 		continue;
 	}
-	const names = Object.keys(entries).sort();
+	const names = existsSync(unpacked) ? await pdfFiles(unpacked) : [];
 	items.push({
 		type: 'download',
 		title,
@@ -183,14 +221,46 @@ for (const [href, d] of [...downloads].sort()) {
 		...base,
 		text: clip([d.context, names.map((n) => fileTitle(n.split('/').pop())).join(' · ')].filter(Boolean).join(' ')),
 	});
+
+	let linkable = false;
+	if (r2 && names.length) {
+		// copy this pack's PDFs to R2 (aws s3 sync skips files already there)
+		const top = names[0].split('/')[0];
+		const allInTop = names.every((e) => e.startsWith(top + '/'));
+		const from = allInTop ? join(unpacked, top) : unpacked;
+		const up = spawnSync(
+			'aws',
+			['s3', 'sync', from, `s3://${BUCKET}${'/pdfs' + decodeURI(href).replace(/\.zip$/i, '')}/`, '--exclude', '*', '--include', '*.pdf', '--include', '*.PDF', '--content-type', 'application/pdf', '--only-show-errors', '--endpoint-url', `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`],
+			{ encoding: 'utf8', env: { ...process.env, AWS_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION: 'auto', AWS_REQUEST_CHECKSUM_CALCULATION: 'when_required', AWS_RESPONSE_CHECKSUM_VALIDATION: 'when_required' } },
+		);
+		if (up.status === 0) {
+			linkable = true;
+			uploaded += names.length;
+		} else problems.push(`could not copy PDFs to R2: ${href} (${(up.stderr || up.error?.message || '').trim().split('\n')[0]})`);
+	} else if (!r2 && names.length && !filesDir) {
+		// no upload keys: link single PDFs only if they are already on the site
+		const res = await fetch(SITE + encodeURI(pdfAddress(href, names[0], names)), { method: 'HEAD' }).catch(() => null);
+		linkable = !!res?.ok;
+	}
+
 	for (const name of names) {
 		pdfCount++;
-		const text = await pdfText(entries[name]);
+		const text = await pdfText(new Uint8Array(await readFile(join(unpacked, name))));
 		const short = name.split('/').pop();
 		if (text.split(' ').length < 20) problems.push(`little or no text (scanned or picture-only?): ${href} → ${short}`);
-		items.push({ type: 'file', title: fileTitle(short), url: pageUrl, ...base, inPack: title, file: short, text: clip(text) });
+		items.push({
+			type: 'file',
+			title: fileTitle(short),
+			url: linkable ? pdfAddress(href, name, names) : pageUrl,
+			...base,
+			inPack: title,
+			file: short,
+			text: clip(text),
+		});
 	}
+	await rm(unpacked, { recursive: true, force: true });
 }
+await rm(work, { recursive: true, force: true });
 
 // ---------- 3. YouTube videos ----------
 const key = process.env.YOUTUBE_API_KEY;
@@ -251,6 +321,6 @@ await mkdir(dirname(out), { recursive: true });
 await writeFile(out, JSON.stringify({ items }));
 
 console.log(
-	`Search index: ${pages.length} pages, ${downloads.size} downloads, ${pdfCount} PDFs, ${videoCount} videos → public/_search/index.json`,
+	`Search index: ${pages.length} pages, ${downloads.size} downloads, ${pdfCount} PDFs (${uploaded} copied to R2), ${videoCount} videos → public/_search/index.json`,
 );
 if (problems.length) console.log('\nNotes:\n  ' + problems.join('\n  '));

@@ -33,7 +33,8 @@ Results link to the page that offers each download, never straight to the file, 
 1. Search log: the D1 database `clamcentral-search` is created on the first deploy. If the deploy says it can't create it, make it in Cloudflare (Storage & Databases → D1 → Create, name `clamcentral-search`) and add its `database_id` in `wrangler.jsonc`.
 2. Daily email (7 AM Eastern, to tom@clamcentral.com): in the Cloudflare dashboard, open Email Service, onboard `clamcentral.com` for sending and verify tom@clamcentral.com as a destination address. Onboarding adds records under `cf-bounce.clamcentral.com` only; your normal email (MX) is not changed.
 3. Report web page (optional): add a Secret `REPORT_KEY` (any long password) in Worker → Settings → Variables and Secrets, then open `https://www.clamcentral.com/api/search-report?key=THAT-PASSWORD`.
-4. YouTube videos: create a YouTube Data API key (Google Cloud console → APIs & Services → enable "YouTube Data API v3" → Credentials → API key) and add it to GitHub as the repository secret `YOUTUBE_API_KEY`.
+4. Single PDFs: in Cloudflare, R2 → Manage API tokens → Create API token, permission "Object Read & Write", bucket `clamcentral-files`. Add its Access Key ID and Secret Access Key to GitHub as the repository secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. The Search index action then copies every PDF inside every zip to R2 under `/pdfs/...`, and results open single PDFs.
+5. YouTube videos: create a YouTube Data API key (Google Cloud console → APIs & Services → enable "YouTube Data API v3" → Credentials → API key) and add it to GitHub as the repository secret `YOUTUBE_API_KEY`.
 
 ## Still to do
 

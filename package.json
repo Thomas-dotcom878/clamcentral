@@ -18,7 +18,6 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
-    "fflate": "^0.8.4",
     "unpdf": "^3.0.0"
   }
 }
